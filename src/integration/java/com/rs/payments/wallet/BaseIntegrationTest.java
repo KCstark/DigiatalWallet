@@ -14,7 +14,7 @@ public abstract class BaseIntegrationTest {
     @org.springframework.boot.test.web.server.LocalServerPort
     protected int port;
 
-    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:15-alpine")
+    static PostgreSQLContainer postgres = new PostgreSQLContainer("postgres:18-alpine")
             .withLogConsumer(new Slf4jLogConsumer(LoggerFactory.getLogger("postgres")));
 
     static {

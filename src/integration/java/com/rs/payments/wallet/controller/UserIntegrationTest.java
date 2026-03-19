@@ -15,6 +15,7 @@ import org.springframework.web.client.RestTemplate;
 import java.util.UUID;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
 class UserIntegrationTest extends BaseIntegrationTest {
 
@@ -61,12 +62,15 @@ class UserIntegrationTest extends BaseIntegrationTest {
         restTemplate.postForEntity(url, req1, User.class);
 
         CreateUserRequest req2 = new CreateUserRequest("john", "john2@mail.com");
-
-        try {
-            restTemplate.postForEntity(url, req2, User.class);
-        } catch (HttpClientErrorException e) {
-            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        }
+        assertThatThrownBy(()->restTemplate.postForEntity(url, req2, User.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.CONFLICT);
+//        try {
+//            restTemplate.postForEntity(url, req2, User.class);
+//        } catch (HttpClientErrorException e) {
+//            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+//        }
     }
     @Test
     void shouldReturnConflict_whenEmailAlreadyExists() {
@@ -76,11 +80,15 @@ class UserIntegrationTest extends BaseIntegrationTest {
 
         CreateUserRequest req2 = new CreateUserRequest("john2", "john@mail.com");
 
-        try {
-            restTemplate.postForEntity(url, req2, User.class);
-        } catch (HttpClientErrorException e) {
-            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
-        }
+        assertThatThrownBy(()->restTemplate.postForEntity(url, req2, User.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.CONFLICT);
+//        try {
+//            restTemplate.postForEntity(url, req2, User.class);
+//        } catch (HttpClientErrorException e) {
+//            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+//        }
     }
 
 
@@ -90,10 +98,14 @@ class UserIntegrationTest extends BaseIntegrationTest {
         CreateUserRequest request = new CreateUserRequest("", ""); // Blank fields
 
         String url = "http://localhost:" + port + "/users";
-        try {
-            restTemplate.postForEntity(url, request, User.class);
-        } catch (HttpClientErrorException e) {
-            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
-        }
+        assertThatThrownBy(()->restTemplate.postForEntity(url,request,User.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+//        try {
+//            restTemplate.postForEntity(url, request, User.class);
+//        } catch (HttpClientErrorException e) {
+//            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
+//        }
     }
 }
