@@ -17,6 +17,12 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public User createUser(User user) {
+        if (userRepository.existsByUsername(user.getUsername())) {
+            throw new ConflictException("Username already exists");
+        }
+        if (userRepository.existsByEmail(user.getEmail())) {
+            throw new ConflictException("Email already exists");
+        }
         return userRepository.save(user);
     }
 }
