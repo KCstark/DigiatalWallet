@@ -38,6 +38,10 @@ public class WalletController {
                     @ApiResponse(
                             responseCode = "404",
                             description = "User not found"
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "User already have a wallet"
                     )
             }
     )

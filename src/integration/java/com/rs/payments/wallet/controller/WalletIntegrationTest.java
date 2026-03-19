@@ -1,5 +1,6 @@
 package com.rs.payments.wallet.controller;
 
+import java.math.BigDecimal;
 import java.util.UUID;
 import com.rs.payments.wallet.BaseIntegrationTest;
 import com.rs.payments.wallet.dto.CreateWalletRequest;
@@ -34,9 +35,11 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         String url = "http://localhost:" + port + "/wallets";
         ResponseEntity<Wallet> response = restTemplate.postForEntity(url, request, Wallet.class);
 
-        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.CREATED);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getId()).isNotNull();
+        //balance at start should be 0
+        assertThat(response.getBody().getBalance().equals(new BigDecimal(0)));
         assertThat(response.getBody().getUser().getId()).isEqualTo(user.getId());
     }
 

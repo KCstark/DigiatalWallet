@@ -39,6 +39,10 @@ public class UserController {
                     @ApiResponse(
                             responseCode = "400",
                             description = "Invalid input"
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "Duplicate user"
                     )
             }
     )

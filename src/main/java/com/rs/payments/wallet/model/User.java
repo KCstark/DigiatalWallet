@@ -34,12 +34,12 @@ public class User {
     private UUID id;
 
     @NotBlank
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     @Schema(description = "Username of the user", example = "johndoe")
     private String username;
 
     @NotBlank
-    @Column(nullable = false, unique = true)
+    @Column(nullable = false)
     @Schema(description = "Email address of the user", example = "john.doe@example.com")
     private String email;
 
