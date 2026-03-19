@@ -9,6 +9,7 @@ import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.client.HttpClientErrorException;
 import org.springframework.web.client.RestTemplate;
 
 import java.util.UUID;
@@ -54,13 +55,44 @@ class UserIntegrationTest extends BaseIntegrationTest {
     }
 
     @Test
+    void shouldReturnConflict_whenUsernameAlreadyExists() {
+        CreateUserRequest req1 = new CreateUserRequest("john", "john1@mail.com");
+        String url = "http://localhost:" + port + "/users";
+        restTemplate.postForEntity(url, req1, User.class);
+
+        CreateUserRequest req2 = new CreateUserRequest("john", "john2@mail.com");
+
+        try {
+            restTemplate.postForEntity(url, req2, User.class);
+        } catch (HttpClientErrorException e) {
+            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        }
+    }
+    @Test
+    void shouldReturnConflict_whenEmailAlreadyExists() {
+        CreateUserRequest req1 = new CreateUserRequest("john1", "john@mail.com");
+        String url = "http://localhost:" + port + "/users";
+        restTemplate.postForEntity(url, req1, User.class);
+
+        CreateUserRequest req2 = new CreateUserRequest("john2", "john@mail.com");
+
+        try {
+            restTemplate.postForEntity(url, req2, User.class);
+        } catch (HttpClientErrorException e) {
+            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.CONFLICT);
+        }
+    }
+
+
+
+    @Test
     void shouldReturnBadRequestWhenUserInvalid() {
         CreateUserRequest request = new CreateUserRequest("", ""); // Blank fields
 
         String url = "http://localhost:" + port + "/users";
         try {
             restTemplate.postForEntity(url, request, User.class);
-        } catch (org.springframework.web.client.HttpClientErrorException e) {
+        } catch (HttpClientErrorException e) {
             assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
         }
     }
