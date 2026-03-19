@@ -28,9 +28,9 @@ public class WalletServiceImpl implements WalletService {
         User user = userRepository.findById(userId)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-//        if (user.getWallet() != null) {
-//            throw new BadRequestException("User already has a wallet");
-//        }
+        if (user.getWallet() != null) {
+            throw new BadRequestException("User already has a wallet");
+        }
 
         Wallet wallet = new Wallet();
         wallet.setBalance(BigDecimal.ZERO);

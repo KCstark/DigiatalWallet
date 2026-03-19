@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.util.UUID;
 import com.rs.payments.wallet.BaseIntegrationTest;
 import com.rs.payments.wallet.dto.CreateWalletRequest;
+import com.rs.payments.wallet.exception.BadRequestException;
 import com.rs.payments.wallet.model.User;
 import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.repository.UserRepository;
@@ -76,8 +77,8 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         wallet.setBalance(BigDecimal.ZERO);
         wallet.setUser(user);
         walletRepository.save(wallet);
-//        user.setWallet(wallet);
-//        userRepository.save(user);
+        user.setWallet(wallet);
+        userRepository.save(user);
 
         CreateWalletRequest request = new CreateWalletRequest();
         request.setUserId(user.getId());
