@@ -77,4 +77,30 @@ public class WalletController {
         Wallet wallet = walletService.depositAmountInWallet(request,walletId);
         return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
+    //- POST /wallets/{id}/withdraw with {amount > 0} succeeds only if sufficient balance.
+    @Operation(
+            summary = "",
+            description = "",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Transaction created successfully",
+                            content = @Content(schema = @Schema(implementation = Wallet.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Wallet not found"
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid transaction amount or insufficient funds"
+                    )
+            }
+    )
+    @PostMapping("/{walletId}/withdraw")
+    public ResponseEntity<Wallet> withdrawAmountInWallet(@Valid @RequestBody TransactionRequest request,
+                                                        @PathVariable("walletId") UUID walletId) {
+        Wallet wallet = walletService.withdrawAmountFromWallet(request,walletId);
+        return new ResponseEntity<>(wallet, HttpStatus.OK);
+    }
 }

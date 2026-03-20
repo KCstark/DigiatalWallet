@@ -10,4 +10,6 @@ public interface WalletService {
     Wallet createWalletForUser(UUID userId);
 
     Wallet depositAmountInWallet(TransactionRequest request, UUID walletId);
+
+    Wallet withdrawAmountFromWallet( TransactionRequest request, UUID walletId);
 }

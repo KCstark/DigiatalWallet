@@ -67,4 +67,26 @@ public class WalletServiceImpl implements WalletService {
 
         return wallet;
     }
+
+    //    - Insufficient funds returns 400, no change to balance. and Balance never goes negative.
+    //    - Transaction record created (type=WITHDRAWAL).
+    @Override
+    @Transactional
+    public Wallet withdrawAmountFromWallet(TransactionRequest request, UUID walletId) {
+        Wallet wallet=walletRepository.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
+        if (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
+            throw new BadRequestException("Amount must be positive");
+        }
+        if (wallet.getBalance().compareTo(request.getAmount()) < 0) {
+            throw new BadRequestException("Insufficient balance");
+        }
+        wallet.setBalance(wallet.getBalance().subtract(request.getAmount()));
+        Transaction tx = new Transaction();
+        tx.setWallet(wallet);
+        tx.setAmount(request.getAmount());
+        tx.setType(TransactionType.WITHDRAWAL);
+        transactionRepository.save(tx);
+        return walletRepository.save(wallet);
+    }
 }
