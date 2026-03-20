@@ -74,8 +74,7 @@ public class WalletController {
     @PostMapping("/{walletId}/deposit")
     public ResponseEntity<Wallet> depositAmountInWallet(@Valid @RequestBody TransactionRequest request,
                                                         @PathVariable("walletId") UUID walletId) {
-//        Wallet wallet = walletService.createWalletForUser(request.getUserId());
-//        return new ResponseEntity<>(wallet, HttpStatus.CREATED);
-        return null;
+        Wallet wallet = walletService.depositAmountInWallet(request,walletId);
+        return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
 }
