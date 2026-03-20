@@ -4,11 +4,15 @@ import java.util.UUID;
 
 import com.rs.payments.wallet.requestDto.TransactionRequest;
 import com.rs.payments.wallet.model.Wallet;
+import com.rs.payments.wallet.responseDto.WalletTransactionResponse;
 
 public interface WalletService {
     Wallet createWalletForUser(UUID userId);
 
-    Wallet depositAmountInWallet(TransactionRequest request, UUID walletId);
+    Wallet depositAmountInWallet(TransactionRequest request, UUID walletId, boolean transfer);
+    Wallet withdrawAmountFromWallet( TransactionRequest request, UUID walletId, boolean transfer);
 
-    Wallet withdrawAmountFromWallet( TransactionRequest request, UUID walletId);
+    WalletTransactionResponse depositWithTransaction(TransactionRequest request, UUID walletId, boolean isTransfer);
+    WalletTransactionResponse withdrawWithTransaction(TransactionRequest request, UUID walletId, boolean isTransfer);
+
 }

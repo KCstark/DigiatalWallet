@@ -10,6 +10,7 @@ import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
+import com.rs.payments.wallet.responseDto.WalletTransactionResponse;
 import com.rs.payments.wallet.service.WalletService;
 
 import java.util.UUID;
@@ -48,7 +49,17 @@ public class WalletServiceImpl implements WalletService {
 
     @Override
     @Transactional
-    public Wallet depositAmountInWallet(TransactionRequest request, UUID walletId) {
+    public Wallet depositAmountInWallet(TransactionRequest request, UUID walletId, boolean transfer) {
+       return depositWithTransaction(request,walletId,transfer).getWallet();
+    }
+
+    @Override
+    @Transactional
+    public Wallet withdrawAmountFromWallet(TransactionRequest request, UUID walletId, boolean transfer) {
+        return withdrawWithTransaction(request,walletId,transfer).getWallet();
+    }
+
+    public WalletTransactionResponse depositWithTransaction(TransactionRequest request, UUID walletId, boolean transfer){
         Wallet wallet = walletRepository.findById(walletId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
         if (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
@@ -56,20 +67,19 @@ public class WalletServiceImpl implements WalletService {
         }
 
         wallet.setBalance(wallet.getBalance().add(request.getAmount()));
-        walletRepository.save(wallet);
+        wallet = walletRepository.save(wallet);
 
         Transaction tx = new Transaction();
         tx.setWallet(wallet);
         tx.setAmount(request.getAmount());
-        tx.setType(TransactionType.DEPOSIT);
-        transactionRepository.save(tx);
-
-        return wallet;
+        tx.setType(transfer ? TransactionType.TRANSFER_IN : TransactionType.DEPOSIT);
+        tx.setDescription(request.getDescription());
+        return WalletTransactionResponse.builder()
+                .transaction(transactionRepository.save(tx))
+                .wallet(wallet)
+                .build();
     }
-
-    @Override
-    @Transactional
-    public Wallet withdrawAmountFromWallet(TransactionRequest request, UUID walletId) {
+    public WalletTransactionResponse withdrawWithTransaction(TransactionRequest request, UUID walletId, boolean transfer){
         Wallet wallet=walletRepository.findById(walletId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
         if (request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
@@ -79,11 +89,15 @@ public class WalletServiceImpl implements WalletService {
             throw new BadRequestException("Insufficient balance");
         }
         wallet.setBalance(wallet.getBalance().subtract(request.getAmount()));
+        wallet = walletRepository.save(wallet);
         Transaction tx = new Transaction();
         tx.setWallet(wallet);
         tx.setAmount(request.getAmount());
-        tx.setType(TransactionType.WITHDRAWAL);
-        transactionRepository.save(tx);
-        return walletRepository.save(wallet);
+        tx.setDescription(request.getDescription());
+        tx.setType(transfer? TransactionType.TRANSFER_OUT : TransactionType.WITHDRAWAL);
+        return WalletTransactionResponse.builder()
+                .transaction(transactionRepository.save(tx))
+                .wallet(wallet)
+                .build();
     }
 }

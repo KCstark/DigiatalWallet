@@ -74,7 +74,7 @@ public class WalletController {
     @PostMapping("/{walletId}/deposit")
     public ResponseEntity<Wallet> depositAmountInWallet(@Valid @RequestBody TransactionRequest request,
                                                         @PathVariable("walletId") UUID walletId) {
-        Wallet wallet = walletService.depositAmountInWallet(request,walletId);
+        Wallet wallet = walletService.depositAmountInWallet(request,walletId,false);
         return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
     @Operation(
@@ -99,7 +99,7 @@ public class WalletController {
     @PostMapping("/{walletId}/withdraw")
     public ResponseEntity<Wallet> withdrawAmountInWallet(@Valid @RequestBody TransactionRequest request,
                                                         @PathVariable("walletId") UUID walletId) {
-        Wallet wallet = walletService.withdrawAmountFromWallet(request,walletId);
+        Wallet wallet = walletService.withdrawAmountFromWallet(request,walletId,false);
         return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
 }
