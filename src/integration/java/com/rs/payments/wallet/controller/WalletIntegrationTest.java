@@ -53,7 +53,7 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getId()).isNotNull();
         //balance at start should be 0
-        assertThat(response.getBody().getBalance().equals(new BigDecimal(0)));
+        assertThat(response.getBody().getBalance().equals(new BigDecimal("0.00")));
         assertThat(response.getBody().getUser().getId()).isEqualTo(user.getId());
     }
 
@@ -142,7 +142,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
 
     }
-    //valid wallet id
     @Test
     void wrongWalletIdDepositAmount() {
         UUID wrongWalletId=UUID.randomUUID();
@@ -350,7 +349,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    // - GET /wallets/{id}/balance returns current balance.
     @Test
     void testGetWalletBalanceCorrect(){
         Wallet wallet=initWallet("testGetWalletBalance");
@@ -362,7 +360,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(response.getBody().getBalance()).isEqualByComparingTo(wallet.getBalance());
     }
 
-    //    - Wallet not found returns 404.
     @Test
     void testGetWalletBalanceIncorrect(){
         //wallet not found check

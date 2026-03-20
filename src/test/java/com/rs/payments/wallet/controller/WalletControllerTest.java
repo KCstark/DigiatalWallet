@@ -3,6 +3,7 @@ package com.rs.payments.wallet.controller;
 import java.util.UUID;
 import com.rs.payments.wallet.requestDto.CreateWalletRequest;
 import com.rs.payments.wallet.model.Wallet;
+import com.rs.payments.wallet.responseDto.WalletResponse;
 import com.rs.payments.wallet.service.WalletService;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
