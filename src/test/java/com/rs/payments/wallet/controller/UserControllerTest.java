@@ -1,7 +1,7 @@
 package com.rs.payments.wallet.controller;
 
 import java.util.UUID;
-import com.rs.payments.wallet.dto.CreateUserRequest;
+import com.rs.payments.wallet.requestDto.CreateUserRequest;
 import com.rs.payments.wallet.model.User;
 import com.rs.payments.wallet.service.UserService;
 import org.junit.jupiter.api.DisplayName;

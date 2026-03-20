@@ -1,6 +1,6 @@
 package com.rs.payments.wallet.service.impl;
 
-import com.rs.payments.wallet.dto.TransactionRequest;
+import com.rs.payments.wallet.requestDto.TransactionRequest;
 import com.rs.payments.wallet.exception.BadRequestException;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;
 import com.rs.payments.wallet.model.Transaction;
@@ -12,7 +12,6 @@ import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
 import com.rs.payments.wallet.service.WalletService;
 
-import java.time.LocalDateTime;
 import java.util.UUID;
 
 import jakarta.transaction.Transactional;

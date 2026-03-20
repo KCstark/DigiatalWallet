@@ -1,5 +1,6 @@
 package com.rs.payments.wallet.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 import jakarta.persistence.CascadeType;
@@ -46,7 +47,7 @@ public class User {
     private String email;
 
     @OneToOne(mappedBy = "user", cascade = CascadeType.ALL, orphanRemoval = true)
-    @com.fasterxml.jackson.annotation.JsonIgnore
+    @JsonIgnore
     @Schema(hidden = true)
     private Wallet wallet;
 }

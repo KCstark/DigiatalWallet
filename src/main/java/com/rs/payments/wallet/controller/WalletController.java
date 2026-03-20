@@ -1,7 +1,7 @@
 package com.rs.payments.wallet.controller;
 
-import com.rs.payments.wallet.dto.CreateWalletRequest;
-import com.rs.payments.wallet.dto.TransactionRequest;
+import com.rs.payments.wallet.requestDto.CreateWalletRequest;
+import com.rs.payments.wallet.requestDto.TransactionRequest;
 import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;

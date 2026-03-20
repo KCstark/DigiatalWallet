@@ -1,7 +1,7 @@
 package com.rs.payments.wallet.controller;
 
 import com.rs.payments.wallet.BaseIntegrationTest;
-import com.rs.payments.wallet.dto.CreateUserRequest;
+import com.rs.payments.wallet.requestDto.CreateUserRequest;
 import com.rs.payments.wallet.model.User;
 import org.junit.jupiter.api.Test;
 import org.springframework.http.HttpEntity;

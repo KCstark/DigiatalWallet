@@ -1,5 +1,6 @@
 package com.rs.payments.wallet.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.UUID;
 
@@ -29,6 +30,7 @@ public class Transaction {
     @ManyToOne
     @JoinColumn(name = "wallet_id", nullable = false)
     @Schema(description = "Wallet associated with the transaction")
+    @JsonIgnore
     private Wallet wallet;
 
     @Schema(description = "Amount of the transaction", example = "50.00")

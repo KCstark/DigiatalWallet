@@ -4,9 +4,7 @@ import java.math.BigDecimal;
 import java.util.List;
 import java.util.UUID;
 import com.rs.payments.wallet.BaseIntegrationTest;
-import com.rs.payments.wallet.dto.TransactionRequest;
-import com.rs.payments.wallet.dto.CreateUserRequest;
-import com.rs.payments.wallet.dto.CreateWalletRequest;
+import com.rs.payments.wallet.requestDto.*;
 import com.rs.payments.wallet.exception.ResourceNotFoundException;
 import com.rs.payments.wallet.model.Transaction;
 import com.rs.payments.wallet.model.TransactionType;
@@ -15,6 +13,7 @@ import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
+import com.rs.payments.wallet.responseDto.FundsTransferResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -239,6 +238,129 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         List<Transaction> txs = transactionRepository.findByWalletId(wallet.getId());
         assertThat(txs).hasSize(0);
     }
+
+    //    - POST /transfers with {fromWalletId, toWalletId, amount > 0} is atomic.
+    //    - Success returns transfer details.
+    //    - Two transaction records created (TRANSFER_OUT, TRANSFER_IN).
+    //    - Insufficient funds rolls back entirely, returns 400.
+    @Test
+    void transferFunds(){
+        //create 2 wallets then transfer funds between them
+        //200 check
+        //both balance check
+        //both transaction records check
+        Wallet wallet1=initWallet("transferFundTest1");
+        wallet1.setBalance(new BigDecimal("100.00"));
+        walletRepository.save(wallet1);
+        Wallet wallet2=initWallet("transferFundTest2");
+        wallet2.setBalance(new BigDecimal("100.00"));
+        walletRepository.save(wallet2);
+        FundTransferRequest fundTransferRequest=FundTransferRequest.builder()
+                .fromWalletId(wallet1.getId())
+                .toWalletId(wallet2.getId())
+                .amount(new BigDecimal("50.00"))
+                .description("Transferring funds between wallets")
+                .build();
+
+        String url = "http://localhost:" + port + "/transfers";
+        ResponseEntity<FundsTransferResponse> response = restTemplate.postForEntity(url, fundTransferRequest, FundsTransferResponse.class);
+        //200 check
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        //blance check
+        wallet1=walletRepository.findById(wallet1.getId()).orElseThrow(()->new ResourceNotFoundException("Wallet1 not found from fund transfer"));
+        wallet2=walletRepository.findById(wallet2.getId()).orElseThrow(()->new ResourceNotFoundException("Wallet2 not found from fund transfer"));
+        //asseting wallet balance
+        assertThat(response.getBody().getFromWalletBalance()).isEqualTo(new BigDecimal("50.00"));
+        assertThat(response.getBody().getToWalletBalance()).isEqualTo(new BigDecimal("150.00"));
+        assertThat(wallet1.getBalance()).isEqualTo(response.getBody().getFromWalletBalance());
+        assertThat(wallet2.getBalance()).isEqualTo(response.getBody().getToWalletBalance());
+        //transaction1 check
+        Transaction tx1 = response.getBody().getTransferOut();
+        assertThat(tx1).isNotNull();
+        assertThat(tx1.getType()).isEqualTo(TransactionType.TRANSFER_OUT);
+        assertThat(tx1.getAmount()).isEqualTo(fundTransferRequest.getAmount());
+        assertThat(tx1.getDescription()).isEqualTo(fundTransferRequest.getDescription());
+        List<Transaction> txs = transactionRepository.findByWalletId(wallet1.getId());
+        assertThat(txs).hasSize(1);
+        assertThat(txs.getFirst().getType()).isEqualTo(tx1.getType());
+        assertThat(txs.getFirst().getAmount()).isEqualTo(tx1.getAmount());
+        assertThat(txs.getFirst().getDescription()).isEqualTo(tx1.getDescription());
+        //transaction2 check
+        Transaction tx2 = response.getBody().getTransferIn();
+        assertThat(tx2).isNotNull();
+        assertThat(tx2.getType()).isEqualTo(TransactionType.TRANSFER_IN);
+        assertThat(tx2.getDescription()).isEqualTo(fundTransferRequest.getDescription());
+        assertThat(tx2.getAmount()).isEqualTo(fundTransferRequest.getAmount());
+        txs = transactionRepository.findByWalletId(wallet2.getId());
+        assertThat(txs).hasSize(1);
+        assertThat(txs.getFirst().getType()).isEqualTo(tx2.getType());
+        assertThat(txs.getFirst().getDescription()).isEqualTo(tx2.getDescription());
+        assertThat(txs.getFirst().getAmount()).isEqualTo(tx2.getAmount());
+    }
+
+    //    - Insufficient funds rolls back entirely, returns 400
+    @Test
+    void testInsufficientFundsTransfer(){
+        //create 2 wallets then transfer funds between them
+        //400 check
+        //balance check
+        //transaction check
+        Wallet wallet1=initWallet("testInsufficientFundsTransfer1");
+        wallet1.setBalance(new BigDecimal("10.00"));
+        walletRepository.save(wallet1);
+        Wallet wallet2=initWallet("testInsufficientFundsTransfer2");
+        wallet2.setBalance(new BigDecimal("100.00"));
+        walletRepository.save(wallet2);
+        FundTransferRequest fundTransferRequest=FundTransferRequest.builder()
+                .fromWalletId(wallet1.getId())
+                .toWalletId(wallet2.getId())
+                .amount(new BigDecimal("50.00"))
+                .description("Transferring funds between wallets")
+                .build();
+
+        String url = "http://localhost:" + port + "/transfers";
+        assertThatThrownBy(()->restTemplate.postForEntity(url, fundTransferRequest, FundsTransferResponse.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+        //balance check
+        wallet1=walletRepository.findById(wallet1.getId()).orElseThrow(()->new ResourceNotFoundException("Wallet1 not found from fund transfer"));
+        wallet2=walletRepository.findById(wallet2.getId()).orElseThrow(()->new ResourceNotFoundException("Wallet2 not found from fund transfer"));
+        assertThat(wallet1.getBalance()).isEqualTo(new BigDecimal("10.00"));
+        assertThat(wallet2.getBalance()).isEqualTo(new BigDecimal("100.00"));
+        List<Transaction> txs = transactionRepository.findByWalletId(wallet1.getId());
+        assertThat(txs).hasSize(0);
+        txs=transactionRepository.findByWalletId(wallet2.getId());
+        assertThat(txs).hasSize(0);
+
+    }
+
+    //    - wrong amount returns 400.
+    @Test
+    void testWrongAmountTransfer(){
+        Wallet wallet1=initWallet("testWrongAmountTransfer1");
+        wallet1.setBalance(new BigDecimal("100.00"));
+        walletRepository.save(wallet1);
+        Wallet wallet2=initWallet("testWrongAmountTransfer2");
+        wallet2.setBalance(new BigDecimal("100.00"));
+        walletRepository.save(wallet2);
+        FundTransferRequest fundTransferRequest=FundTransferRequest.builder()
+                .fromWalletId(wallet1.getId())
+                .toWalletId(wallet2.getId())
+                .amount(new BigDecimal("-150.00"))
+                .description("Transferring funds between wallets")
+                .build();
+
+        String url = "http://localhost:" + port + "/transfers";
+        assertThatThrownBy(()->restTemplate.postForEntity(url, fundTransferRequest, FundsTransferResponse.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+    }
+
+    //    - wrong wallet ID returns 404.
+
 
     private Wallet initWallet(String prefix) {
         CreateUserRequest request= CreateUserRequest.builder()
