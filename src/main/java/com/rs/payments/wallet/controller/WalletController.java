@@ -1,6 +1,7 @@
 package com.rs.payments.wallet.controller;
 
 import com.rs.payments.wallet.dto.CreateWalletRequest;
+import com.rs.payments.wallet.dto.TransactionRequest;
 import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;
@@ -11,10 +12,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/wallets")
@@ -50,5 +50,32 @@ public class WalletController {
     public ResponseEntity<Wallet> createWallet(@Valid @RequestBody CreateWalletRequest request) {
         Wallet wallet = walletService.createWalletForUser(request.getUserId());
         return new ResponseEntity<>(wallet, HttpStatus.CREATED);
+    }
+
+    @Operation(
+            summary = "",
+            description = "",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Transaction created successfully",
+                            content = @Content(schema = @Schema(implementation = Wallet.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Wallet not found"
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Invalid transaction amount"
+                    )
+            }
+    )
+    @PostMapping("/{walletId}/deposit")
+    public ResponseEntity<Wallet> depositAmountInWallet(@Valid @RequestBody TransactionRequest request,
+                                                        @PathVariable("walletId") UUID walletId) {
+//        Wallet wallet = walletService.createWalletForUser(request.getUserId());
+//        return new ResponseEntity<>(wallet, HttpStatus.CREATED);
+        return null;
     }
 }

@@ -1,12 +1,17 @@
 package com.rs.payments.wallet.controller;
 
 import java.math.BigDecimal;
+import java.util.List;
 import java.util.UUID;
 import com.rs.payments.wallet.BaseIntegrationTest;
+import com.rs.payments.wallet.dto.TransactionRequest;
+import com.rs.payments.wallet.dto.CreateUserRequest;
 import com.rs.payments.wallet.dto.CreateWalletRequest;
-import com.rs.payments.wallet.exception.BadRequestException;
+import com.rs.payments.wallet.model.Transaction;
+import com.rs.payments.wallet.model.TransactionType;
 import com.rs.payments.wallet.model.User;
 import com.rs.payments.wallet.model.Wallet;
+import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
 import org.junit.jupiter.api.Test;
@@ -27,6 +32,8 @@ class WalletIntegrationTest extends BaseIntegrationTest {
     private UserRepository userRepository;
     @Autowired
     private WalletRepository walletRepository;
+    @Autowired
+    private TransactionRepository transactionRepository;
 
     @Test
     void shouldCreateWalletForExistingUser() {
@@ -95,4 +102,47 @@ class WalletIntegrationTest extends BaseIntegrationTest {
 //            assertThat(e.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST);
 //        }
     }
+
+    @Test
+    void shouldDepositAmount() {
+        //create user with wallet then deposit amount
+        //return 200 ok
+        //blance incresed of wallet
+        //transaction created
+        //transaction amount should be equal to deposit amount
+        //transaction type should be DEPOSIT
+
+        CreateUserRequest request= CreateUserRequest.builder()
+                .username("walletuserTXNTest")
+                .email("walletTXNTest@example.com")
+                .build();
+        String url = "http://localhost:" + port + "/users";
+        ResponseEntity<User> userCreated = restTemplate.postForEntity(url, request, User.class);
+
+        CreateWalletRequest walletRequest = CreateWalletRequest.builder()
+                .userId(userCreated.getBody() != null ? userCreated.getBody().getId() : null)
+                .build();
+        String walletUrl = "http://localhost:" + port + "/wallets";
+        ResponseEntity<Wallet> walletCreated = restTemplate.postForEntity(walletUrl, walletRequest, Wallet.class);
+
+        TransactionRequest transactionRequest = TransactionRequest.builder()
+                .amount(new BigDecimal("50.00"))
+                .description("Payment for services")
+                .build();
+        String transactionUrl = "http://localhost:" + port + "/wallets/" + walletCreated.getBody().getId() + "/deposit";
+        ResponseEntity<Wallet> transactionResponse = restTemplate.postForEntity(transactionUrl, transactionRequest, Wallet.class);
+
+        //200 check, wallet balance check, transaction created check
+        assertThat(transactionResponse.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(transactionResponse.getBody()).isNotNull();
+        assertThat(transactionResponse.getBody().getBalance()).isEqualTo(transactionRequest.getAmount());
+        List<Transaction> txs = transactionRepository.findByWalletId(walletCreated.getBody().getId());
+        assertThat(txs).hasSize(1);//txn crreated successfully
+        Transaction tx = txs.getFirst();
+        assertThat(tx.getWallet().getId()).isEqualTo(walletCreated.getBody().getId());
+        assertThat(tx.getAmount()).isEqualTo(transactionRequest.getAmount());
+        assertThat(tx.getType()).isEqualTo(TransactionType.DEPOSIT);
+    }
+
+    //amount should be positive {next test
 }

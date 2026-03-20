@@ -11,6 +11,7 @@ import jakarta.persistence.JoinColumn;
 import jakarta.persistence.OneToOne;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
+import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
@@ -19,6 +20,7 @@ import java.math.BigDecimal;
 @Entity
 @Table(name = "wallets")
 @Data
+@Builder
 @NoArgsConstructor
 @AllArgsConstructor
 @Schema(description = "Wallet entity")
@@ -36,5 +38,6 @@ public class Wallet {
 
     @Column(nullable = false, precision = 19, scale = 2)
     @Schema(description = "Current balance in the wallet", example = "100.50")
+    @Builder.Default
     private BigDecimal balance = BigDecimal.ZERO;
 }
