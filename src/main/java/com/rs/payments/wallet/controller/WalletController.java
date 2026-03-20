@@ -53,8 +53,8 @@ public class WalletController {
     }
 
     @Operation(
-            summary = "",
-            description = "",
+            summary = "Creates a transaction for depositing amount in wallet",
+            description = "Creates a new transaction for depositing amount in wallet specified by walletId only when amount > 0.",
             responses = {
                     @ApiResponse(
                             responseCode = "200",
@@ -77,10 +77,9 @@ public class WalletController {
         Wallet wallet = walletService.depositAmountInWallet(request,walletId);
         return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
-    //- POST /wallets/{id}/withdraw with {amount > 0} succeeds only if sufficient balance.
     @Operation(
-            summary = "",
-            description = "",
+            summary = "Creates a transaction for withdrawing amount from wallet",
+            description = "Creates a new transaction for withdrawing amount for wallet specified by walletId only when amount > 0 and wallet have sufficient balance.",
             responses = {
                     @ApiResponse(
                             responseCode = "200",

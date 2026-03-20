@@ -126,7 +126,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(tx.getType()).isEqualTo(TransactionType.DEPOSIT);
     }
 
-    //amount should be positive {next test
     @Test
     void wrongDepositAmount() {
         Wallet wallet=initWallet("wrongDepositAmountPath");
@@ -161,9 +160,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
                 .isEqualTo(HttpStatus.NOT_FOUND);
     }
 
-    //- POST /wallets/{id}/withdraw with {amount > 0} succeeds only if sufficient balance.
-    //    - Insufficient funds returns 400, no change to balance. and Balance never goes negative.
-    //    - Transaction record created (type=WITHDRAWAL).
     @Test
     void withdrawAmount() {
         //create wallet

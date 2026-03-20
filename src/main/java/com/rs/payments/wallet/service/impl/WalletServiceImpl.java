@@ -68,8 +68,6 @@ public class WalletServiceImpl implements WalletService {
         return wallet;
     }
 
-    //    - Insufficient funds returns 400, no change to balance. and Balance never goes negative.
-    //    - Transaction record created (type=WITHDRAWAL).
     @Override
     @Transactional
     public Wallet withdrawAmountFromWallet(TransactionRequest request, UUID walletId) {
