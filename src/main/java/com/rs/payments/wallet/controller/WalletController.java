@@ -3,6 +3,7 @@ package com.rs.payments.wallet.controller;
 import com.rs.payments.wallet.requestDto.CreateWalletRequest;
 import com.rs.payments.wallet.requestDto.TransactionRequest;
 import com.rs.payments.wallet.model.Wallet;
+import com.rs.payments.wallet.responseDto.WalletResponse;
 import com.rs.payments.wallet.service.WalletService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -100,6 +101,28 @@ public class WalletController {
     public ResponseEntity<Wallet> withdrawAmountInWallet(@Valid @RequestBody TransactionRequest request,
                                                         @PathVariable("walletId") UUID walletId) {
         Wallet wallet = walletService.withdrawAmountFromWallet(request,walletId,false);
+        return new ResponseEntity<>(wallet, HttpStatus.OK);
+    }
+
+    // - GET /wallets/{id}/balance returns current balance.
+    @GetMapping("/{walletId}/balance")
+    @Operation(
+            summary = "Returns the current balance of the wallet",
+            description = "Returns the current balance of the wallet using the walletId",
+            responses = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Successfully retrieved the balance",
+                            content = @Content(schema = @Schema(implementation = WalletResponse.class))
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "Wallet not found"
+                    )
+            }
+    )
+    public ResponseEntity<WalletResponse> getBalanceInWallet(@PathVariable("walletId") UUID walletId) {
+        WalletResponse wallet = walletService.getWalletBalance(walletId);
         return new ResponseEntity<>(wallet, HttpStatus.OK);
     }
 }

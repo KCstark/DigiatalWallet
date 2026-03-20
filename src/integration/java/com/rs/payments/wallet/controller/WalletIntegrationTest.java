@@ -359,7 +359,7 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
         assertThat(response.getBody()).isNotNull();
         assertThat(response.getBody().getWalletId()).isEqualTo(wallet.getId());
-        assertThat(response.getBody().getBalance()).isEqualTo(wallet.getBalance());
+        assertThat(response.getBody().getBalance()).isEqualByComparingTo(wallet.getBalance());
     }
 
     //    - Wallet not found returns 404.

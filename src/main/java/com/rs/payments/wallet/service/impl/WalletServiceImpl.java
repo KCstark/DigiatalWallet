@@ -10,6 +10,7 @@ import com.rs.payments.wallet.model.Wallet;
 import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
+import com.rs.payments.wallet.responseDto.WalletResponse;
 import com.rs.payments.wallet.responseDto.WalletTransactionResponse;
 import com.rs.payments.wallet.service.WalletService;
 
@@ -100,6 +101,17 @@ public class WalletServiceImpl implements WalletService {
         return WalletTransactionResponse.builder()
                 .transaction(transactionRepository.save(tx))
                 .wallet(wallet)
+                .build();
+    }
+
+    @Override
+    public WalletResponse getWalletBalance(UUID walletId) {
+        Wallet wallet = walletRepository.findById(walletId)
+                .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
+        return WalletResponse.builder()
+                .balance(wallet.getBalance())
+                .walletId(wallet.getId())
+                .userId(wallet.getUser().getId())
                 .build();
     }
 }
