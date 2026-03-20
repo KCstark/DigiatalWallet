@@ -145,4 +145,50 @@ class WalletIntegrationTest extends BaseIntegrationTest {
     }
 
     //amount should be positive {next test
+    @Test
+    void wrongDepositAmount() {
+        CreateUserRequest request= CreateUserRequest.builder()
+                .username("walletuserWrongTXNTest")
+                .email("walletWrongTXNTest@example.com")
+                .build();
+        String url = "http://localhost:" + port + "/users";
+        ResponseEntity<User> userCreated = restTemplate.postForEntity(url, request, User.class);
+
+        CreateWalletRequest walletRequest = CreateWalletRequest.builder()
+                .userId(userCreated.getBody() != null ? userCreated.getBody().getId() : null)
+                .build();
+        String walletUrl = "http://localhost:" + port + "/wallets";
+        ResponseEntity<Wallet> walletCreated = restTemplate.postForEntity(walletUrl, walletRequest, Wallet.class);
+
+        TransactionRequest transactionRequest = TransactionRequest.builder()
+                .amount(new BigDecimal("-50.00"))
+                .description("Payment for services")
+                .build();
+        String transactionUrl = "http://localhost:" + port + "/wallets/" + walletCreated.getBody().getId() + "/deposit";
+
+        //400 check
+        assertThatThrownBy(()->restTemplate.postForEntity(transactionUrl, transactionRequest, Wallet.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.BAD_REQUEST);
+
+    }
+    //valid wallet id
+    @Test
+    void wrongWalletIdDepositAmount() {
+        UUID wrongWalletId=UUID.randomUUID();
+        Wallet wallet= new Wallet();
+        wallet.setId(UUID.randomUUID());
+        TransactionRequest transactionRequest = TransactionRequest.builder()
+                .amount(new BigDecimal("50.00"))
+                .description("Payment for services")
+                .build();
+        String transactionUrl = "http://localhost:" + port + "/wallets/" + wrongWalletId+ "/deposit";
+        //404 check
+        assertThatThrownBy(()->restTemplate.postForEntity(transactionUrl, transactionRequest, Wallet.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
 }
