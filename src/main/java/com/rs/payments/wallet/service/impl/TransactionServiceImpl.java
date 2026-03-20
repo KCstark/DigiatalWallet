@@ -19,9 +19,6 @@ import java.math.BigDecimal;
 public class TransactionServiceImpl implements TransactionService {
     private final WalletService walletService;
 
-    //    - Insufficient funds rolls back entirely, returns 400.
-    //    - Two transaction records created (TRANSFER_OUT, TRANSFER_IN).
-    //    - Success returns transfer details.
     @Override
     @Transactional
     public FundsTransferResponse transferFunds(FundTransferRequest request) {
@@ -31,9 +28,6 @@ public class TransactionServiceImpl implements TransactionService {
         if(request.getAmount().compareTo(BigDecimal.ZERO) <= 0) {
             throw new BadRequestException("Invalid request, amount must be greater than 0");
         }
-        //have w1 w2, w1 has 100, w2 has 100
-        //withdraw 50 from w1, deposit 50 to w2
-        //w1 -> w2, 50
         TransactionRequest transactionRequest = new TransactionRequest();
         transactionRequest.setAmount(request.getAmount());
         transactionRequest.setDescription(request.getDescription());

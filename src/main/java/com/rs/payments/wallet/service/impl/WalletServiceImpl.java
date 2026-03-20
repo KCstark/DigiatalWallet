@@ -59,6 +59,7 @@ public class WalletServiceImpl implements WalletService {
         return withdrawWithTransaction(request,walletId,transfer).getWallet();
     }
 
+    @Override
     public WalletTransactionResponse depositWithTransaction(TransactionRequest request, UUID walletId, boolean transfer){
         Wallet wallet = walletRepository.findById(walletId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));
@@ -79,6 +80,7 @@ public class WalletServiceImpl implements WalletService {
                 .wallet(wallet)
                 .build();
     }
+    @Override
     public WalletTransactionResponse withdrawWithTransaction(TransactionRequest request, UUID walletId, boolean transfer){
         Wallet wallet=walletRepository.findById(walletId)
                 .orElseThrow(() -> new ResourceNotFoundException("Wallet not found"));

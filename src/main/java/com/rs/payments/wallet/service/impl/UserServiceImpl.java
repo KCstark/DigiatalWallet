@@ -23,6 +23,5 @@ public class UserServiceImpl implements UserService {
         } catch (DataIntegrityViolationException e) {
             throw new ConflictException("Duplicate user: "+e.getMessage());
         }
-//        return userRepository.save(user);
     }
 }

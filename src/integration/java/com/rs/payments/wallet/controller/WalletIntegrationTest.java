@@ -14,6 +14,7 @@ import com.rs.payments.wallet.repository.TransactionRepository;
 import com.rs.payments.wallet.repository.UserRepository;
 import com.rs.payments.wallet.repository.WalletRepository;
 import com.rs.payments.wallet.responseDto.FundsTransferResponse;
+import com.rs.payments.wallet.responseDto.WalletResponse;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
@@ -239,10 +240,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(txs).hasSize(0);
     }
 
-    //    - POST /transfers with {fromWalletId, toWalletId, amount > 0} is atomic.
-    //    - Success returns transfer details.
-    //    - Two transaction records created (TRANSFER_OUT, TRANSFER_IN).
-    //    - Insufficient funds rolls back entirely, returns 400.
     @Test
     void transferFunds(){
         //create 2 wallets then transfer funds between them
@@ -299,13 +296,8 @@ class WalletIntegrationTest extends BaseIntegrationTest {
         assertThat(txs.getFirst().getAmount()).isEqualTo(tx2.getAmount());
     }
 
-    //    - Insufficient funds rolls back entirely, returns 400
     @Test
     void testInsufficientFundsTransfer(){
-        //create 2 wallets then transfer funds between them
-        //400 check
-        //balance check
-        //transaction check
         Wallet wallet1=initWallet("testInsufficientFundsTransfer1");
         wallet1.setBalance(new BigDecimal("10.00"));
         walletRepository.save(wallet1);
@@ -336,7 +328,6 @@ class WalletIntegrationTest extends BaseIntegrationTest {
 
     }
 
-    //    - wrong amount returns 400.
     @Test
     void testWrongAmountTransfer(){
         Wallet wallet1=initWallet("testWrongAmountTransfer1");
@@ -359,7 +350,29 @@ class WalletIntegrationTest extends BaseIntegrationTest {
                 .isEqualTo(HttpStatus.BAD_REQUEST);
     }
 
-    //    - wrong wallet ID returns 404.
+    // - GET /wallets/{id}/balance returns current balance.
+    @Test
+    void testGetWalletBalanceCorrect(){
+        Wallet wallet=initWallet("testGetWalletBalance");
+        String url = "http://localhost:" + port + "/wallets/"+wallet.getId()+"/balance";
+        ResponseEntity<WalletResponse> response = restTemplate.getForEntity(url, WalletResponse.class);
+        assertThat(response.getStatusCode()).isEqualTo(HttpStatus.OK);
+        assertThat(response.getBody()).isNotNull();
+        assertThat(response.getBody().getWalletId()).isEqualTo(wallet.getId());
+        assertThat(response.getBody().getBalance()).isEqualTo(wallet.getBalance());
+    }
+
+    //    - Wallet not found returns 404.
+    @Test
+    void testGetWalletBalanceIncorrect(){
+        //wallet not found check
+        String url = "http://localhost:" + port + "/wallets/"+UUID.randomUUID()+"/balance";
+        assertThatThrownBy(()->restTemplate.getForEntity(url, WalletResponse.class))
+                .isInstanceOf(HttpClientErrorException.class)
+                .extracting("statusCode")
+                .isEqualTo(HttpStatus.NOT_FOUND);
+    }
+
 
 
     private Wallet initWallet(String prefix) {

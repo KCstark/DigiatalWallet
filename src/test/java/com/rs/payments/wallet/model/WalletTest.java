@@ -17,7 +17,12 @@ class WalletTest {
         UUID userId = UUID.randomUUID();
         user.setId(userId);
         UUID walletId = UUID.randomUUID();
-        Wallet wallet = new Wallet(walletId, user, BigDecimal.ZERO);
+//        Wallet wallet = new Wallet(walletId, user, BigDecimal.ZERO);
+        Wallet wallet =Wallet.builder()
+                .id(walletId)
+                .user(user)
+                .balance(BigDecimal.ZERO)
+                .build();
 
         assertEquals(walletId, wallet.getId());
         assertEquals(user, wallet.getUser());
@@ -50,9 +55,21 @@ class WalletTest {
         
         UUID walletId1 = UUID.randomUUID();
         UUID walletId2 = UUID.randomUUID();
-        Wallet wallet1 = new Wallet(walletId1, user1, BigDecimal.TEN);
-        Wallet wallet2 = new Wallet(walletId1, user1, BigDecimal.TEN);
-        Wallet wallet3 = new Wallet(walletId2, user1, BigDecimal.ZERO);
+        Wallet wallet1 = Wallet.builder()
+                .id(walletId1)
+                .user(user1)
+                .balance(BigDecimal.TEN)
+                .build();
+        Wallet wallet2 = Wallet.builder()
+                .id(walletId1)
+                .user(user1)
+                .balance(BigDecimal.TEN)
+                .build();
+        Wallet wallet3 = Wallet.builder()
+                .id(walletId2)
+                .user(user1)
+                .balance(BigDecimal.ZERO)
+                .build();
 
         assertEquals(wallet1, wallet2);
         assertNotEquals(wallet1, wallet3);
